@@ -1,0 +1,15 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+   
+    OLLAMA_HOST: str
+    LLM_MODEL_REFINER: str
+    EMBEDDNIG_MODEL:str
+
+    model_config = SettingsConfigDict(
+        env_file=".env", 
+        env_file_encoding="utf-8",
+        extra="ignore" 
+    )
+
+settings = Settings()
