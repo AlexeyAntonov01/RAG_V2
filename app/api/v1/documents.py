@@ -2,9 +2,9 @@ from fastapi import APIRouter,Depends,UploadFile
 from app.dependencies import get_rag
 
 
-router = APIRouter(prefix="/documents", tags=["Documents"])
+documents_router = APIRouter(prefix="/documents")
 
-@router.post("")
+@documents_router.post("")
 async def create_document(file: UploadFile,rag = Depends(get_rag)):
     
     try:
@@ -14,3 +14,8 @@ async def create_document(file: UploadFile,rag = Depends(get_rag)):
 
     except Exception as e:
         raise e
+    
+
+
+    
+

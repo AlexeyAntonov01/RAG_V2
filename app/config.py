@@ -5,6 +5,11 @@ class Settings(BaseSettings):
     OLLAMA_HOST: str
     LLM_MODEL_REFINER: str
     EMBEDDNIG_MODEL:str
+    QDRANT_HOST:str
+    QDRANT_PORT:int
+    COLLECTION_NAME:str
+    RERANKER_MODEL:str
+    LLM_MODEL:str
 
     model_config = SettingsConfigDict(
         env_file=".env", 

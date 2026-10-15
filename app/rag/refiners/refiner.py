@@ -19,7 +19,7 @@ class Refiner:
                                                                prompt=prompt,
                                                                format="json",
                                                                stream=False,
-                                                               options={"temperature": 0.2,"num_ctx": 24000}
+                                                               options={"temperature": 0.4,"num_ctx": 24000}
                                                                )
 
             raw_json_string = refiner_result.get('response', '')
@@ -31,7 +31,6 @@ class Refiner:
             
             return {
                 "title": f"Ошибка: {str(e)}",
-                "date": "ERROR",
                 "summary": "Нейросеть упала с ошибкой."
             }
 

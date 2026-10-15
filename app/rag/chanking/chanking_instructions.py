@@ -1,17 +1,16 @@
 from .chanking_abc import Chank
 import asyncio
 from FlagEmbedding import BGEM3FlagModel
-from app.config import settings
 from docling.chunking import HybridChunker
 
 
 class ChunkAxaptaInstructions(Chank):
 
 
-    def __init__(self):
+    def __init__(self,embedding_model:BGEM3FlagModel,chunker:HybridChunker):
 
-        self.embedding_model = BGEM3FlagModel(settings.EMBEDDNIG_MODEL, use_fp16=False)
-        self.chunker = HybridChunker(tokenizer=settings.EMBEDDNIG_MODEL,max_tokens = 512,merge_peers=True)
+        self.embedding_model = embedding_model
+        self.chunker = chunker
 
     def _calculate_chunks(self,docling_doc):
 

@@ -33,6 +33,17 @@ services:
     restart: unless-stopped
 
 
+  qdrant_db:
+    image: qdrant/qdrant:latest
+    container_name: qdrant_db
+    ports:
+       - "127.0.0.1:6333:6333"
+    volumes:
+      - ./qdrant_storage:/qdrant/storage 
+    networks:
+      - rag-network
+    restart: unless-stopped
+
   nginx:
     image: nginx:latest
     container_name: nginx_proxy
