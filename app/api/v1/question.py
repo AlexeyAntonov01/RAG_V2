@@ -1,21 +1,18 @@
-from fastapi import APIRouter,Depends
-from app.dependencies import get_rag
+from typing import Annotated
 
+from fastapi import APIRouter, Depends
+
+from app.dependencies import get_rag
+from app.rag.rag_manager import RagManager
+from app.rag.schemas import QuestionRequest
 
 question_router = APIRouter(prefix="/question")
 
+
 @question_router.post("/ask")
-async def create_document(question:str,rag = Depends(get_rag)):
-    
-    try:
-        
-      result = await rag.ask(question)
-      return {"result": result}
+async def ask_question(
+    body: QuestionRequest, rag: Annotated[RagManager, Depends(get_rag)]
+):
 
-    except Exception as e:
-        raise e
-    
-
-
-    
-
+    response_result = await rag.ask(body.question)
+    return {"result": response_result}

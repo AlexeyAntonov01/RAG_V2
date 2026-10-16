@@ -10,8 +10,8 @@ services:
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/"]
-      interval: 3s
-      timeout: 3s
+      interval: 10s
+      timeout: 10s
       retries: 3
     environment:
       - OLLAMA_HOST=http://host.docker.internal:11434
@@ -21,7 +21,6 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./app:/app/app         
-      - ./src:/app/src   
       - ./data:/app/data:rw
       - ~/.cache/huggingface:/root/.cache/huggingface
 
@@ -43,6 +42,28 @@ services:
     networks:
       - rag-network
     restart: unless-stopped
+
+
+  minio:
+    image: cr.yandex/mirror/minio/minio:latest 
+    container_name: minio_storage
+    ports:
+      - "9000:9000"       
+      - "9001:9001"       
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER}         
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ./minio_storage_files:/data 
+
+
 
   nginx:
     image: nginx:latest
