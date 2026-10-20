@@ -3,7 +3,6 @@ from io import BytesIO
 import pymupdf
 from docling.datamodel.base_models import DocumentStream
 from docling.document_converter import DocumentConverter
-from fastapi import UploadFile
 
 from .extraction_abc import Extraction
 
@@ -13,9 +12,8 @@ class ExtractionPDF(Extraction):
 
         self.docs_converter = docs_converter
 
-    def extract(self, file: UploadFile, file_bytes):
+    def extract(self, file_name, file_bytes):
 
-        file_name = file.filename
         file_stream = BytesIO(file_bytes)
 
         try:

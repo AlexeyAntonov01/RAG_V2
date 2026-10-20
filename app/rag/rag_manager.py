@@ -1,3 +1,4 @@
+import io
 from datetime import datetime
 
 from docling.chunking import HybridChunker
@@ -32,7 +33,6 @@ class RagManager:
         self.refiner = Refiner(ollama_client=self.ollama_client)
         self.processor = DocumentProcessor()
         self.vector_store = VectorStore(qdrant_client, collection_name)
-        # self.mimio_store = MimiOStore(mimio_client)
         self.search_pipeline = RagSearchPipeline(
             embedding_model=embedding_model,
             qdrant_client=qdrant_client,
@@ -42,7 +42,7 @@ class RagManager:
         )
 
     @classmethod
-    def from_settings(cls, settings) -> "RagManager":
+    async def from_settings(cls, settings) -> "RagManager":
 
         ollama_host = settings.OLLAMA_HOST
 
@@ -74,9 +74,11 @@ class RagManager:
             reranker=reranker,
         )
 
-    async def upload_file(self, file: UploadFile):
+    async def upload_file(self, filename: str, file_bytes: bytes):
 
-        document_text, docling_doc = await self.processor.get_Document(file)
+        document_text, docling_doc = await self.processor.get_Document(
+            file_name=filename, file_bytes=file_bytes
+        )
 
         refined = await self.refiner.refine(document_text)
 
@@ -85,11 +87,11 @@ class RagManager:
         )
 
         ingest_result = IngestResult(
-            title=refined.title,
-            date=refined.date,
-            summary=refined.summary,
+            title=refined.get("title"),
+            date=refined.get("date"),
+            summary=refined.get("title"),
             chunks_text=chunks_text,
-            filename=file.filename,
+            filename=filename,
             createdatetime=datetime.now(),
         )
 

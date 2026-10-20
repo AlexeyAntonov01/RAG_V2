@@ -102,9 +102,3 @@ class VectorStore:
             )
 
         return point, ingest_result.filename
-
-
-class MimiOStore:
-    def __init__(self):
-
-        pass

@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     MINIO_PASSWORD: str
     MINIO_HOST: str
     MINIO_PORT: int
+    RABBITMQ_USER: str
+    RABBITMQ_PASS: str
+    RABBITMQ_HOST: str
+    RABBITMQ_QUEUE: str
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"

@@ -6,7 +6,6 @@ import docx
 from docling.datamodel.base_models import DocumentStream
 from docling.document_converter import DocumentConverter
 from docx.shared import RGBColor
-from fastapi import UploadFile
 
 from .extraction_abc import Extraction
 
@@ -15,9 +14,8 @@ class ExtractionDOCX(Extraction):
     def __init__(self, docs_converter: DocumentConverter):
         self.docs_converter = docs_converter
 
-    def extract(self, file: UploadFile, file_bytes):
+    def extract(self, file_name, file_bytes):
 
-        file_name = file.filename
         images_folder = Path("data/output_images")
 
         images_folder.mkdir(parents=True, exist_ok=True)

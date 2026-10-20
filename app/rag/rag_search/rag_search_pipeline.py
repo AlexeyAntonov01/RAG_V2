@@ -6,7 +6,7 @@ from ollama import AsyncClient
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import Prefetch, Rrf, RrfQuery, SparseVector
 
-from app.config import settings
+from app.core.config import settings
 from app.prompts.main_prompt import MAIN_PROMPT_TEST
 
 
@@ -14,7 +14,7 @@ class RagSearchPipeline:
     def __init__(
         self,
         embedding_model: BGEM3FlagModel,
-        qdrand_client: AsyncQdrantClient,
+        qdrant_client: AsyncQdrantClient,
         collection_name: str,
         ollama_client: AsyncClient,
         reranker: FlagReranker,
@@ -23,7 +23,7 @@ class RagSearchPipeline:
         self.reranker_model = settings.RERANKER_MODEL
         self.embedding_model = embedding_model
         self.reranker = reranker
-        self.qdrand_client = qdrand_client
+        self.qdrant_client = qdrant_client
         self.collection_name = collection_name
         self.ollama_client = ollama_client
 
@@ -109,7 +109,7 @@ class RagSearchPipeline:
 
     async def _get_candidates(self, dense_vec, sparse_vec):
 
-        response = await self.qdrand_client.query_points(
+        response = await self.qdrant_client.query_points(
             collection_name=self.collection_name,
             prefetch=[
                 Prefetch(query=dense_vec, using="dense_vector", limit=20),

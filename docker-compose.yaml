@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
 
@@ -7,6 +6,7 @@ services:
       context: .
       dockerfile: Docker/Dockerfile
     container_name: rag_app
+    image: rag_base_image
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/"]
@@ -61,8 +61,47 @@ services:
       timeout: 5s
       retries: 5
     volumes:
-      - ./minio_storage_files:/data 
+      - ./minio_storage_files:/data
+    networks:
+      - rag-network
 
+
+  rabbitmq:
+      image: rabbitmq:3.13-management-alpine
+      container_name: rabbitmq
+      ports:
+        - "5672:5672"   
+        - "15672:15672" 
+      environment:
+        - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+        - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS}
+      volumes:
+        - rabbitmq_data:/var/lib/rabbitmq
+      restart: always
+      networks:
+      - rag-network
+
+    
+  rabbit_worker:
+
+    image: rag_base_image
+    command: ["python", "-m", "app.rabbit_worker"] 
+    depends_on:
+      - minio
+      - rabbitmq
+      - app
+    networks:
+      - rag-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    restart: on-failure 
+
+    volumes:
+      - ./app:/app/app
+      - ./data:/app/data:rw
 
 
   nginx:
@@ -84,3 +123,7 @@ services:
 networks:
   rag-network:
     driver: bridge
+
+
+volumes:
+  rabbitmq_data:

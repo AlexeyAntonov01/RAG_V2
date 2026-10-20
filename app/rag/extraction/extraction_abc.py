@@ -1,10 +1,8 @@
 from abc import ABC, abstractmethod
 
-from fastapi import UploadFile
-
 
 class Extraction(ABC):
     @abstractmethod
-    def extract(self, file: UploadFile):
+    def extract(self, file_name, file_bytes):
 
         pass

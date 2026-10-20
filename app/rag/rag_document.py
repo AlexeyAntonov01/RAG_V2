@@ -27,20 +27,19 @@ class DocumentProcessor:
 
         self.extract_dict = {".pdf": ExtractionPDF, ".docx": ExtractionDOCX}
 
-    async def get_Document(self, file: UploadFile):
+    async def get_Document(self, file_name: str, file_bytes: bytes):
 
-        file_ext = Path(file.filename).suffix.lower()
+        file_name_path = Path(file_name)
+        file_ext = file_name_path.suffix.lower()
         extract_class = self.extract_dict.get(file_ext)
 
         if not extract_class:
             print("Файл не поддерживается")
             return
 
-        file_bytes = await file.read()
-
         extractor = extract_class(self.docs_converter)
         conversion_result = await asyncio.to_thread(
-            extractor.extract, file, file_bytes=file_bytes
+            extractor.extract, file_name=file_name, file_bytes=file_bytes
         )
         docling_doc = conversion_result.document
         document_text = conversion_result.document.export_to_markdown()

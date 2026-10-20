@@ -6,7 +6,7 @@ from app.dependencies import get_rag
 from app.rag.rag_manager import RagManager
 from app.rag.schemas import QuestionRequest
 
-question_router = APIRouter(prefix="/question")
+question_router = APIRouter(prefix="/api/v1/question")
 
 
 @question_router.post("/ask")

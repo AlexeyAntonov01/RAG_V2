@@ -3,7 +3,7 @@ import json
 import httpx
 from ollama import AsyncClient
 
-from app.config import settings
+from app.core.config import settings
 from app.prompts.refiner_json import REFINER_JSON_PROMPT
 
 
@@ -23,6 +23,8 @@ class Refiner:
                 stream=False,
                 options={"temperature": 0.4, "num_ctx": 24000},
             )
+
+            print(refiner_result, flush=True)
 
         except httpx.HTTPError as e:
             raise RuntimeError(
