@@ -1,14 +1,14 @@
-import io
 from datetime import datetime
 
 from docling.chunking import HybridChunker
-from fastapi import UploadFile
 from FlagEmbedding import BGEM3FlagModel, FlagReranker
 from ollama import AsyncClient
+from openai import AsyncOpenAI
 from qdrant_client import AsyncQdrantClient
 
 from app.rag.chunking.chunking import ChunkProccessor
 from app.rag.rag_document import DocumentProcessor
+from app.rag.rag_search.rag_search_agent import RagSearchPipelineAgent
 from app.rag.rag_search.rag_search_pipeline import RagSearchPipeline
 from app.rag.rag_store import VectorStore
 from app.rag.refiners.refiner import Refiner
@@ -25,12 +25,15 @@ class RagManager:
         qdrant_client: AsyncQdrantClient,
         collection_name: str,
         reranker: FlagReranker,
+        openai_client: AsyncOpenAI,
     ):
 
         self.ollama_host = ollama_host
         self.ollama_client = ollama_client
         self.chunks = ChunkProccessor(embedding_model, chunker)
-        self.refiner = Refiner(ollama_client=self.ollama_client)
+        self.refiner = Refiner(
+            ollama_client=self.ollama_client, openai_client=openai_client
+        )
         self.processor = DocumentProcessor()
         self.vector_store = VectorStore(qdrant_client, collection_name)
         self.search_pipeline = RagSearchPipeline(
@@ -39,6 +42,16 @@ class RagManager:
             collection_name=collection_name,
             ollama_client=self.ollama_client,
             reranker=reranker,
+            openaio_client=openai_client,
+        )
+
+        self.search_pipeline_agent = RagSearchPipelineAgent(
+            embedding_model=embedding_model,
+            qdrant_client=qdrant_client,
+            collection_name=collection_name,
+            ollama_client=self.ollama_client,
+            reranker=reranker,
+            openaio_client=openai_client,
         )
 
     @classmethod
@@ -61,7 +74,13 @@ class RagManager:
         collection_name = settings.COLLECTION_NAME
 
         reranker = FlagReranker(
-            model_name_or_path=settings.RERANKER_MODEL, use_fp16=True
+            model_name_or_path=settings.RERANKER_MODEL,
+            use_fp16=True,
+        )
+
+        openai_client = AsyncOpenAI(
+            api_key=settings.OPENAI_API,
+            base_url="https://openrouter.ai/api/v1",
         )
 
         return cls(
@@ -72,6 +91,7 @@ class RagManager:
             qdrant_client=qdrant_client,
             collection_name=collection_name,
             reranker=reranker,
+            openai_client=openai_client,
         )
 
     async def upload_file(self, filename: str, file_bytes: bytes):
@@ -89,7 +109,7 @@ class RagManager:
         ingest_result = IngestResult(
             title=refined.get("title"),
             date=refined.get("date"),
-            summary=refined.get("title"),
+            summary=refined.get("summary"),
             chunks_text=chunks_text,
             filename=filename,
             createdatetime=datetime.now(),
@@ -99,10 +119,16 @@ class RagManager:
             ingest_result, result_chunks
         )
 
-        return refined, qdrant_answer
+        return qdrant_answer
 
     async def ask(self, question: str):
 
         response_result = await self.search_pipeline.generate_llm_answer(question)
+
+        return response_result
+
+    async def ask_agent(self, question: str):
+
+        response_result = await self.search_pipeline_agent.agent_generate(question)
 
         return response_result

@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     RABBITMQ_PASS: str
     RABBITMQ_HOST: str
     RABBITMQ_QUEUE: str
+    OPENAI_MODEL: str
+    OPENAI_API: str
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"

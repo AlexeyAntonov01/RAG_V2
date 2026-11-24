@@ -17,6 +17,9 @@ services:
       - OLLAMA_HOST=http://host.docker.internal:11434
       - HF_HUB_OFFLINE=1
       - HF_HOME=/root/.cache/huggingface 
+      - NO_PROXY=localhost,127.0.0.1,host.docker.internal,qdrant_db,minio,rabbitmq,rabbit_worker,nginx
+
+
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -69,6 +72,7 @@ services:
   rabbitmq:
       image: rabbitmq:3.13-management-alpine
       container_name: rabbitmq
+      hostname: rabbitmq  
       ports:
         - "5672:5672"   
         - "15672:15672" 
@@ -77,6 +81,12 @@ services:
         - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS}
       volumes:
         - rabbitmq_data:/var/lib/rabbitmq
+      healthcheck:
+        test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+      
       restart: always
       networks:
       - rag-network
@@ -87,16 +97,14 @@ services:
     image: rag_base_image
     command: ["python", "-m", "app.rabbit_worker"] 
     depends_on:
-      - minio
-      - rabbitmq
-      - app
+      rabbitmq:
+        condition: service_healthy 
+
     networks:
       - rag-network
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 3
+    env_file:        
+      - .env
+
     restart: on-failure 
 
     volumes:

@@ -4,7 +4,8 @@ from pathlib import Path
 from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
-from fastapi import UploadFile
+from docling.exceptions import ConversionError
+from fastapi import HTTPException
 
 from .extraction.extraction_pdf import ExtractionPDF
 from .extraction.extraction_word import ExtractionDOCX
@@ -38,10 +39,16 @@ class DocumentProcessor:
             return
 
         extractor = extract_class(self.docs_converter)
-        conversion_result = await asyncio.to_thread(
-            extractor.extract, file_name=file_name, file_bytes=file_bytes
-        )
+        try:
+            conversion_result = await asyncio.to_thread(
+                extractor.extract, file_name=file_name, file_bytes=file_bytes
+            )
+        except (RuntimeError, ConversionError) as e:
+            raise HTTPException("Не удалось разобрать документ") from e
+
         docling_doc = conversion_result.document
-        document_text = conversion_result.document.export_to_markdown()
+        document_text = await asyncio.to_thread(
+            conversion_result.document.export_to_markdown
+        )
 
         return document_text, docling_doc

@@ -1,4 +1,3 @@
-import io
 from typing import Annotated
 
 from aio_pika.abc import AbstractChannel
@@ -18,9 +17,14 @@ async def create_document(
     file: UploadFile,
     minio_client: Annotated[Minio, Depends(get_minio_client)],
     rabbit_channel: Annotated[AbstractChannel, Depends(get_rabbit_client)],
+    rag: Annotated[RagManager, Depends(get_rag)],
 ):
 
     filename, file_bytes = await minio.preprear(file)
+    search_file = await rag.vector_store.find_file(filename=filename)
+
+    if search_file:
+        return {"Info": "Файл уже есть в базе знаний!"}
 
     await minio.upload_file_mimio(
         filename=filename, data=file_bytes, minio_client=minio_client
@@ -31,7 +35,7 @@ async def create_document(
     return {"result": result}
 
 
-@documents_router.post("/upload")
+@documents_router.post("/iternal")
 async def _proccess_file(
     file: Annotated[UploadFile, File(...)], rag: Annotated[RagManager, Depends(get_rag)]
 ):

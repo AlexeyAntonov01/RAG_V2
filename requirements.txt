@@ -11,3 +11,4 @@ qdrant-client==1.19.1
 numpy>=1.26.0
 miniopy-async==1.23.5
 aio-pika==10.1.1
+openai==3.37.0

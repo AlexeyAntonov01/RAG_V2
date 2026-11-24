@@ -20,7 +20,12 @@ class RabbitMQ:
 
             self._channel = await self._connection.channel()
             await self._channel.declare_queue(
-                name=settings.RABBITMQ_QUEUE, durable=True
+                name=settings.RABBITMQ_QUEUE,
+                durable=True,
+                arguments={
+                    "x-dead-letter-exchange": "dlx",
+                    "x-dead-letter-routing-key": "failed",
+                },
             )
             return self._channel
         except AMQPError as e:
@@ -34,7 +39,10 @@ class RabbitMQ:
 
         try:
             await rabbit_channel.default_exchange.publish(
-                message=aio_pika.Message(body=filename.encode()),
+                message=aio_pika.Message(
+                    body=filename.encode(),
+                    delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
+                ),
                 routing_key=settings.RABBITMQ_QUEUE,
             )
 
